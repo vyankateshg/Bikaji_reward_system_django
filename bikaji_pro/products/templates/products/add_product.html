@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product | Bikaji Rewards{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-9 col-lg-7">
+    <div class="card bikaji-card">
+      <div class="card-header bikaji-card-header p-4">
+        <span class="brand-badge mb-2 d-inline-block">Administrator</span>
+        <h1 class="h4 mb-1 fw-bold">Add Eligible Product</h1>
+        <p class="mb-0 small text-white-50">
+          Only Box and Packet products with MRP strictly above ₹150 qualify for batches and points.
+        </p>
+      </div>
+
+      <div class="card-body p-4 p-md-5">
+        <form
+          id="addProductForm"
+          method="post"
+          action="{% url 'add_product' %}"
+          novalidate
+        >
+          {% csrf_token %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-7">
+              <label for="id_product_name" class="form-label fw-semibold">
+                Product Name <span class="text-bikaji-red">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_product_name"
+                name="name"
+                value="{{ form_data.name }}"
+                placeholder="e.g., Bikaji Bikaneri Bhujia"
+                maxlength="150"
+                required
+              />
+              <div class="invalid-feedback">Product name is required.</div>
+            </div>
+
+            <div class="col-12 col-sm-5">
+              <label for="id_product_sku" class="form-label fw-semibold">
+                SKU Code <span class="text-bikaji-red">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control text-uppercase"
+                id="id_product_sku"
+                name="sku"
+                value="{{ form_data.sku }}"
+                placeholder="e.g., BHJ-BOX-500"
+                maxlength="60"
+                required
+              />
+              <div class="invalid-feedback">SKU code is required.</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="id_product_category" class="form-label fw-semibold">Category</label>
+              <select class="form-select" id="id_product_category" name="category">
+                <option value="">-- Select Category --</option>
+                {% for cat in categories %}
+                  <option
+                    value="{{ cat.id }}"
+                    {% if form_data.category_id == cat.id|stringformat:"s" %}selected{% endif %}
+                  >
+                    {{ cat.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="id_product_packing" class="form-label fw-semibold">
+                Packing Type <span class="text-bikaji-red">*</span>
+              </label>
+              <select class="form-select" id="id_product_packing" name="packing" required>
+                <option value="BOX" {% if form_data.packing == "BOX" %}selected{% endif %}>Box</option>
+                <option value="PACKET" {% if form_data.packing == "PACKET" %}selected{% endif %}>Packet</option>
+              </select>
+              <div class="invalid-feedback">Please select Box or Packet packing.</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="id_product_mrp" class="form-label fw-semibold">
+                MRP (₹) <span class="text-bikaji-red">*</span>
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="150.01"
+                class="form-control"
+                id="id_product_mrp"
+                name="mrp"
+                value="{{ form_data.mrp }}"
+                placeholder="e.g., 160.00"
+                required
+              />
+              <div class="form-text">Must be strictly greater than ₹150.</div>
+              <div id="mrpFeedback" class="invalid-feedback">
+                MRP must be strictly greater than ₹150.
+              </div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="id_product_points" class="form-label fw-semibold">
+                Reward Points <span class="text-bikaji-red">*</span>
+              </label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                class="form-control"
+                id="id_product_points"
+                name="reward_points"
+                value="{{ form_data.reward_points }}"
+                placeholder="e.g., 25"
+                required
+              />
+              <div class="form-text">Points awarded per claimed unit (minimum 1).</div>
+              <div class="invalid-feedback">Enter at least 1 reward point.</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_product_description" class="form-label fw-semibold">Description</label>
+            <textarea
+              class="form-control"
+              id="id_product_description"
+              name="description"
+              rows="3"
+              placeholder="Optional product notes or pack details..."
+            >{{ form_data.description }}</textarea>
+          </div>
+
+          <div class="form-check mb-4">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="id_product_active"
+              name="is_active"
+              {% if form_data.is_active %}checked{% endif %}
+            />
+            <label class="form-check-label fw-semibold" for="id_product_active">
+              Active product (eligible for batch & QR generation)
+            </label>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-bikaji px-4">
+              Save Product
+            </button>
+            <a href="{% url 'product_list' %}" class="btn btn-bikaji-outline px-4">
+              Back to Products
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("addProductForm");
+    const mrpInput = document.getElementById("id_product_mrp");
+    const mrpFeedback = document.getElementById("mrpFeedback");
+
+    function validateMrp() {
+      const val = parseFloat(mrpInput.value);
+      if (isNaN(val) || val <= 150) {
+        mrpInput.setCustomValidity("MRP must be strictly greater than ₹150.");
+        mrpFeedback.textContent = "MRP must be strictly greater than ₹150.";
+        return false;
+      }
+      mrpInput.setCustomValidity("");
+      return true;
+    }
+
+    mrpInput.addEventListener("input", () => {
+      validateMrp();
+      if (form.classList.contains("was-validated")) {
+        mrpInput.classList.toggle("is-invalid", !mrpInput.checkValidity());
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      const mrpOk = validateMrp();
+      if (!mrpOk || !form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add("was-validated");
+    });
+  })();
+</script>
+{% endblock %}

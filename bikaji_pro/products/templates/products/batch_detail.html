@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Batch {{ batch.batch_number }} | Bikaji Rewards{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <span class="brand-badge mb-2 d-inline-block">Batch Unit Codes</span>
+    <h1 class="h3 mb-1 fw-bold text-bikaji-red">Batch {{ batch.batch_number }}</h1>
+    <p class="text-secondary small mb-0">
+      {{ product.name }} ({{ product.get_packing_display }}, ₹{{ product.mrp }})
+      {% if product.category %}• {{ product.category.name }}{% endif %}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'create_batch' product.id %}" class="btn btn-bikaji px-4">
+      + Another Batch
+    </a>
+    <a href="{% url 'product_list' %}" class="btn btn-bikaji-outline px-4">
+      All Products
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="profile-pill p-3 h-100">
+      <div class="small text-secondary">Batch Number</div>
+      <div class="fw-bold">{{ batch.batch_number }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="profile-pill p-3 h-100">
+      <div class="small text-secondary">Configured Units</div>
+      <div class="fw-bold text-bikaji-red">{{ batch.unit_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="profile-pill p-3 h-100">
+      <div class="small text-secondary">Generated Units</div>
+      <div class="fw-bold">{{ units|length }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="profile-pill p-3 h-100">
+      <div class="small text-secondary">Points / Unit</div>
+      <div class="fw-bold">{{ product.reward_points }} pts</div>
+    </div>
+  </div>
+</div>
+
+<div class="card bikaji-card">
+  <div class="card-body p-4">
+    <h2 class="h5 fw-bold text-bikaji-red mb-3">Unique Unit Codes</h2>
+
+    {% if units %}
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Unit #</th>
+              <th>Unique Unit Code</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for unit in units %}
+              <tr>
+                <td>{{ unit.unit_number }}</td>
+                <td><code class="fw-bold text-dark">{{ unit.unit_code }}</code></td>
+                <td>
+                  {% if unit.status == "AVAILABLE" %}
+                    <span class="badge text-bg-success">{{ unit.get_status_display }}</span>
+                  {% elif unit.status == "REDEEMED" %}
+                    <span class="badge bg-warning text-dark">{{ unit.get_status_display }}</span>
+                  {% else %}
+                    <span class="badge text-bg-secondary">{{ unit.get_status_display }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-secondary small mb-0">No unit codes found in this batch.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

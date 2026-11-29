@@ -85,7 +85,6 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.name} ({self.get_packing_display()} - ₹{self.mrp})"
 
-
 class ProductBatch(models.Model):
     product = models.ForeignKey(
         Product,
@@ -113,15 +112,37 @@ class ProductBatch(models.Model):
         return f"{self.product.name} - Batch {self.batch_number} ({self.unit_count} units)"
 
     @classmethod
-    def create_with_units(cls, product, batch_number, unit_count=100, manufactured_date=None):
+    def generate_batch_number(cls, product):
+        existing_numbers = set(
+            cls.objects.filter(product=product).values_list("batch_number", flat=True)
+        )
+        next_index = cls.objects.filter(product=product).count() + 1
+        sku_part = product.sku[:8].upper()
+
+        while True:
+            candidate = f"BATCH-{sku_part}-{next_index:03d}"
+            if candidate not in existing_numbers:
+                return candidate
+            next_index += 1
+
+    @classmethod
+    def create_with_units(
+        cls, product, batch_number=None, unit_count=100, manufactured_date=None
+    ):
         """
-        Creates a ProductBatch and generates `unit_count` (default 100)
-        unique ProductUnit records inside a single database transaction.
+        Creates a ProductBatch (auto-generating batch_number if omitted) and
+        generates `unit_count` (default 100) unique ProductUnit records.
         """
+        resolved_batch_number = (
+            batch_number.strip().upper()
+            if batch_number and batch_number.strip()
+            else cls.generate_batch_number(product)
+        )
+
         with transaction.atomic():
             batch = cls.objects.create(
                 product=product,
-                batch_number=batch_number,
+                batch_number=resolved_batch_number,
                 unit_count=unit_count,
                 manufactured_date=manufactured_date,
             )
@@ -149,8 +170,7 @@ class ProductBatch(models.Model):
 
             ProductUnit.objects.bulk_create(units_to_create)
             return batch
-
-
+        
 class ProductUnit(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "AVAILABLE", "Available"

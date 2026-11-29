@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{% block products_title %}Products{% endblock %} | Bikaji Rewards{% endblock %}
+
+{% block extra_css %}
+<style>
+  .products-subbar {
+    background-color: var(--bikaji-surface);
+    border: 1px solid var(--bikaji-border);
+    border-radius: 1rem;
+  }
+
+  .products-subbar .nav-link {
+    color: var(--bikaji-ink);
+    font-weight: 600;
+    border-radius: 0.6rem;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .products-subbar .nav-link:hover {
+    background-color: var(--bikaji-gold-soft);
+    color: var(--bikaji-maroon);
+  }
+
+  .products-subbar .nav-link.active {
+    background-color: var(--bikaji-red);
+    color: #FFFFFF;
+  }
+
+  .eligibility-banner {
+    background-color: var(--bikaji-gold-soft);
+    border: 1px solid rgba(255, 180, 37, 0.55);
+    border-left: 4px solid var(--bikaji-gold);
+    border-radius: 0.75rem;
+    color: var(--bikaji-ink);
+  }
+</style>
+{% block products_extra_css %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="products-subbar p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+  <ul class="nav nav-pills gap-1">
+    <li class="nav-item">
+      <a
+        class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}"
+        href="{% url 'product_list' %}"
+      >
+        Products
+      </a>
+    </li>
+    {% if is_admin or user.is_superuser %}
+      <li class="nav-item">
+        <a
+          class="nav-link {% if request.resolver_match.url_name == 'add_product' %}active{% endif %}"
+          href="{% url 'add_product' %}"
+        >
+          + Add Product
+        </a>
+      </li>
+    {% endif %}
+  </ul>
+
+  <div class="small text-secondary px-1">
+    Eligible: <strong>Box / Packet</strong> • <strong>MRP > ₹150</strong>
+  </div>
+</div>
+
+{% block products_content %}{% endblock %}
+{% endblock %}
+
+{% block extra_js %}
+{% block products_extra_js %}{% endblock %}
+{% endblock %}

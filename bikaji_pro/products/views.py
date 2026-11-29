@@ -220,12 +220,12 @@ def create_batch(request, product_id):
     }
 
     if request.method == "POST":
-        batch_number = request.POST.get("batch_number", "").strip().upper()
+        raw_batch_number = request.POST.get("batch_number", "").strip().upper()
         raw_unit_count = request.POST.get("unit_count", "100").strip()
         raw_mfg_date = request.POST.get("manufactured_date", "").strip()
 
         form_data = {
-            "batch_number": batch_number,
+            "batch_number": raw_batch_number,
             "unit_count": raw_unit_count or "100",
             "manufactured_date": raw_mfg_date,
         }
@@ -236,9 +236,6 @@ def create_batch(request, product_id):
             errors.append(
                 "This product is not eligible (must be active, Box/Packet, and MRP > ₹150)."
             )
-
-        if not batch_number:
-            errors.append("Batch number is required.")
 
         unit_count = 100
         try:
@@ -271,7 +268,7 @@ def create_batch(request, product_id):
         try:
             batch = ProductBatch.create_with_units(
                 product=product,
-                batch_number=batch_number,
+                batch_number=raw_batch_number or None,
                 unit_count=unit_count,
                 manufactured_date=mfg_date,
             )
@@ -283,7 +280,7 @@ def create_batch(request, product_id):
         except IntegrityError:
             messages.error(
                 request,
-                f'Batch number "{batch_number}" already exists for "{product.name}".',
+                f'Batch number "{raw_batch_number}" already exists for "{product.name}".',
             )
 
     return render(

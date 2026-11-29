@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Create Batch — {{ product.name }} | Bikaji Rewards{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <span class="brand-badge mb-2 d-inline-block">Batch & Unit Generator</span>
+    <h1 class="h3 mb-1 fw-bold text-bikaji-red">Create Batch for {{ product.name }}</h1>
+    <p class="text-secondary small mb-0">
+      Generates unique unit codes automatically for each unit in the batch (default: 100 units).
+    </p>
+  </div>
+  <a href="{% url 'product_list' %}" class="btn btn-bikaji-outline px-4">
+    Back to Products
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="card bikaji-card">
+      <div class="card-header bikaji-card-header p-4">
+        <span class="brand-badge mb-2 d-inline-block">{{ product.get_packing_display }}</span>
+        <h2 class="h5 mb-0 fw-bold">{{ product.name }}</h2>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="profile-pill p-3 mb-3">
+          <div class="small text-secondary">SKU</div>
+          <div class="fw-semibold">{{ product.sku }}</div>
+        </div>
+
+        <div class="profile-pill p-3 mb-3">
+          <div class="small text-secondary">Category</div>
+          <div class="fw-semibold">
+            {% if product.category %}{{ product.category.name }}{% else %}General{% endif %}
+          </div>
+        </div>
+
+        <div class="profile-pill p-3 mb-3">
+          <div class="small text-secondary">MRP & Points</div>
+          <div class="fw-semibold text-bikaji-red">
+            ₹{{ product.mrp }} • {{ product.reward_points }} pts / unit
+          </div>
+        </div>
+
+        <div class="profile-pill p-3">
+          <div class="small text-secondary">Eligibility Status</div>
+          <div class="fw-semibold">
+            {% if product.is_eligible %}
+              <span class="text-success">Eligible</span>
+            {% else %}
+              <span class="text-danger">Not Eligible</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card bikaji-card mb-4">
+      <div class="card-body p-4 p-md-5">
+        <h2 class="h5 fw-bold text-bikaji-red mb-3">New Batch Configuration</h2>
+
+        <form
+          id="createBatchForm"
+          method="post"
+          action="{% url 'create_batch' product.id %}"
+          novalidate
+        >
+          {% csrf_token %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="id_batch_number" class="form-label fw-semibold">
+                Batch Number <span class="text-secondary fw-normal">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                class="form-control text-uppercase"
+                id="id_batch_number"
+                name="batch_number"
+                value="{{ form_data.batch_number }}"
+                placeholder="Leave blank to auto-generate"
+                maxlength="80"
+              />
+              <div class="form-text">Auto-generated if left empty (e.g., BATCH-{{ product.sku|slice:":8" }}-001).</div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="id_unit_count" class="form-label fw-semibold">
+                Number of Units <span class="text-bikaji-red">*</span>
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="5000"
+                step="1"
+                class="form-control"
+                id="id_unit_count"
+                name="unit_count"
+                value="{{ form_data.unit_count }}"
+                required
+              />
+              <div class="form-text">Default is 100 unique unit codes per batch.</div>
+              <div class="invalid-feedback">Enter a valid unit count between 1 and 5000.</div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_manufactured_date" class="form-label fw-semibold">
+              Manufacturing Date <span class="text-secondary fw-normal">(Optional)</span>
+            </label>
+            <input
+              type="date"
+              class="form-control"
+              id="id_manufactured_date"
+              name="manufactured_date"
+              value="{{ form_data.manufactured_date }}"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-bikaji px-4 py-2"
+            {% if not product.is_eligible %}disabled{% endif %}
+          >
+            Generate Batch & Unit Codes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card bikaji-card">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold text-bikaji-red mb-3">Existing Batches for {{ product.name }}</h2>
+
+        {% if batches %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Batch No.</th>
+                  <th>Units</th>
+                  <th>Mfg Date</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in batches %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.batch_number }}</td>
+                    <td>{{ b.generated_units_count }} / {{ b.unit_count }}</td>
+                    <td>{{ b.manufactured_date|default:"—" }}</td>
+                    <td class="text-end">
+                      <a href="{% url 'batch_detail' b.id %}" class="btn btn-sm btn-bikaji-outline">
+                        View Units
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">No batches created for this product yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("createBatchForm");
+    form.addEventListener("submit", function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add("was-validated");
+    });
+  })();
+</script>
+{% endblock %}
