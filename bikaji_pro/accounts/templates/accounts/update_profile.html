@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Bikaji Rewards{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center g-4">
+  <div class="col-12 col-lg-4">
+    <div class="card bikaji-card h-100">
+      <div class="card-header bikaji-card-header p-4">
+        <span class="brand-badge mb-2 d-inline-block">Account Summary</span>
+        <h1 class="h5 mb-0 fw-bold">
+          {% if user.first_name or user.last_name %}
+            {{ user.first_name }} {{ user.last_name }}
+          {% else %}
+            Bikaji Member
+          {% endif %}
+        </h1>
+      </div>
+
+      <div class="card-body p-4">
+        <div class="profile-pill p-3 mb-3">
+          <div class="small text-secondary">Phone Number</div>
+          <div class="fw-semibold">{{ user.phone }}</div>
+        </div>
+
+        <div class="profile-pill p-3 mb-3">
+          <div class="small text-secondary">Full Name</div>
+          <div class="fw-semibold">
+            {% if user.first_name or user.last_name %}
+              {{ user.first_name }} {{ user.last_name }}
+            {% else %}
+              <span class="text-secondary fw-normal">Not set</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if user.role %}
+          <div class="profile-pill p-3">
+            <div class="small text-secondary">Account Role</div>
+            <div class="fw-semibold text-bikaji-red">{{ user.role }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card bikaji-card">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="h4 mb-1 fw-bold text-bikaji-red">Update Profile</h2>
+            <p class="text-secondary small mb-0">
+              Keep your name and phone number up to date.
+            </p>
+          </div>
+        </div>
+
+        <form
+          id="profileForm"
+          method="post"
+          action="{% url 'update_profile' %}"
+          novalidate
+        >
+          {% csrf_token %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="id_profile_first_name" class="form-label fw-semibold">First Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_profile_first_name"
+                name="first_name"
+                value="{{ user.first_name|default:'' }}"
+                placeholder="Enter first name"
+                maxlength="50"
+              />
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="id_profile_last_name" class="form-label fw-semibold">Last Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_profile_last_name"
+                name="last_name"
+                value="{{ user.last_name|default:'' }}"
+                placeholder="Enter last name"
+                maxlength="50"
+              />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_profile_phone" class="form-label fw-semibold">
+              Phone Number <span class="text-bikaji-red">*</span>
+            </label>
+            <input
+              type="tel"
+              class="form-control"
+              id="id_profile_phone"
+              name="phone"
+              value="{{ user.phone|default:'' }}"
+              placeholder="Enter 10-digit phone number"
+              required
+            />
+            <div id="profilePhoneFeedback" class="invalid-feedback">
+              Phone number is required.
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-bikaji px-4">
+              Save Changes
+            </button>
+            <a href="/" class="btn btn-bikaji-outline px-4">
+              Back to Home
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("profileForm");
+    const phoneInput = document.getElementById("id_profile_phone");
+    const phoneFeedback = document.getElementById("profilePhoneFeedback");
+
+    function checkPhone() {
+      const trimmed = phoneInput.value.trim();
+      if (!trimmed) {
+        phoneInput.setCustomValidity("Phone number is required.");
+        phoneFeedback.textContent = "Phone number is required.";
+        return false;
+      }
+      phoneInput.setCustomValidity("");
+      return true;
+    }
+
+    phoneInput.addEventListener("input", () => {
+      checkPhone();
+      if (form.classList.contains("was-validated")) {
+        phoneInput.classList.toggle("is-invalid", !phoneInput.checkValidity());
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      const ok = checkPhone();
+      if (!ok || !form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add("was-validated");
+    });
+  })();
+</script>
+{% endblock %}

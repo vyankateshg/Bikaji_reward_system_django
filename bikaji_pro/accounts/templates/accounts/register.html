@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Bikaji Rewards{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card bikaji-card">
+      <div class="card-header bikaji-card-header p-4">
+        <span class="brand-badge mb-2 d-inline-block">New Customer</span>
+        <h1 class="h4 mb-1 fw-bold">Create Your Bikaji Rewards Account</h1>
+        <p class="mb-0 small text-white-50">
+          Register with your phone number to scan packet QR codes and collect points.
+        </p>
+      </div>
+
+      <div class="card-body p-4 p-md-5">
+        <form
+          id="registerForm"
+          method="post"
+          action="{% url 'register_page' %}"
+          novalidate
+        >
+          {% csrf_token %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-sm-6">
+              <label for="id_first_name" class="form-label fw-semibold">First Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_first_name"
+                name="first_name"
+                placeholder="e.g., Rohan"
+                autocomplete="given-name"
+                maxlength="50"
+              />
+              <div class="invalid-feedback">Please enter a valid first name.</div>
+            </div>
+
+            <div class="col-12 col-sm-6">
+              <label for="id_last_name" class="form-label fw-semibold">Last Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="id_last_name"
+                name="last_name"
+                placeholder="e.g., Sharma"
+                autocomplete="family-name"
+                maxlength="50"
+              />
+              <div class="invalid-feedback">Please enter a valid last name.</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_phone" class="form-label fw-semibold">
+              Phone Number <span class="text-bikaji-red">*</span>
+            </label>
+            <input
+              type="tel"
+              class="form-control"
+              id="id_phone"
+              name="phone"
+              placeholder="e.g., 9876543210"
+              autocomplete="tel"
+              required
+            />
+            <div class="form-text">Enter a 10-digit mobile number (e.g., 9876543210).</div>
+            <div id="phoneFeedback" class="invalid-feedback">
+              Please enter a valid 10-digit phone number.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_password" class="form-label fw-semibold">
+              Password <span class="text-bikaji-red">*</span>
+            </label>
+            <div class="input-group">
+              <input
+                type="password"
+                class="form-control"
+                id="id_password"
+                name="password"
+                placeholder="Create a password (min. 6 characters)"
+                autocomplete="new-password"
+                minlength="6"
+                required
+              />
+              <button
+                class="btn btn-outline-secondary toggle-password"
+                type="button"
+                data-target="id_password"
+                aria-label="Toggle password visibility"
+              >
+                Show
+              </button>
+              <div id="passwordFeedback" class="invalid-feedback">
+                Password must be at least 6 characters long.
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="id_confirm_password" class="form-label fw-semibold">
+              Confirm Password <span class="text-bikaji-red">*</span>
+            </label>
+            <div class="input-group">
+              <input
+                type="password"
+                class="form-control"
+                id="id_confirm_password"
+                name="confirm_password"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                minlength="6"
+                required
+              />
+              <button
+                class="btn btn-outline-secondary toggle-password"
+                type="button"
+                data-target="id_confirm_password"
+                aria-label="Toggle confirm password visibility"
+              >
+                Show
+              </button>
+              <div id="confirmPasswordFeedback" class="invalid-feedback">
+                Passwords do not match.
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-bikaji btn-lg py-2">
+              Create Account
+            </button>
+          </div>
+        </form>
+
+        <hr class="my-4" />
+
+        <p class="text-center mb-0 small text-secondary">
+          Already have an account?
+          <a href="{% url 'login_page' %}" class="link-bikaji">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const form = document.getElementById("registerForm");
+    const phoneInput = document.getElementById("id_phone");
+    const phoneFeedback = document.getElementById("phoneFeedback");
+    const passwordInput = document.getElementById("id_password");
+    const passwordFeedback = document.getElementById("passwordFeedback");
+    const confirmInput = document.getElementById("id_confirm_password");
+    const confirmFeedback = document.getElementById("confirmPasswordFeedback");
+
+    function normalizePhone(rawValue) {
+      let digits = rawValue.replace(/\D/g, "");
+      if (digits.length === 12 && digits.startsWith("91")) {
+        digits = digits.slice(2);
+      }
+      return digits;
+    }
+
+    function validatePhone() {
+      const cleaned = normalizePhone(phoneInput.value.trim());
+      if (!cleaned) {
+        phoneInput.setCustomValidity("Phone number is required.");
+        phoneFeedback.textContent = "Phone number is required.";
+        return false;
+      }
+      if (!/^[6-9]\d{9}$/.test(cleaned)) {
+        phoneInput.setCustomValidity("Enter a valid 10-digit mobile number.");
+        phoneFeedback.textContent = "Please enter a valid 10-digit mobile number.";
+        return false;
+      }
+      phoneInput.value = cleaned;
+      phoneInput.setCustomValidity("");
+      return true;
+    }
+
+    function validatePassword() {
+      const val = passwordInput.value;
+      if (!val) {
+        passwordInput.setCustomValidity("Password is required.");
+        passwordFeedback.textContent = "Password is required.";
+        return false;
+      }
+      if (val.length < 6) {
+        passwordInput.setCustomValidity("Password must be at least 6 characters.");
+        passwordFeedback.textContent = "Password must be at least 6 characters long.";
+        return false;
+      }
+      passwordInput.setCustomValidity("");
+      return true;
+    }
+
+    function validateConfirmPassword() {
+      const val = confirmInput.value;
+      if (!val) {
+        confirmInput.setCustomValidity("Please confirm your password.");
+        confirmFeedback.textContent = "Please confirm your password.";
+        return false;
+      }
+      if (val !== passwordInput.value) {
+        confirmInput.setCustomValidity("Passwords do not match.");
+        confirmFeedback.textContent = "Passwords do not match.";
+        return false;
+      }
+      confirmInput.setCustomValidity("");
+      return true;
+    }
+
+    phoneInput.addEventListener("input", () => {
+      validatePhone();
+      if (form.classList.contains("was-validated")) {
+        phoneInput.classList.toggle("is-invalid", !phoneInput.checkValidity());
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      validatePassword();
+      if (confirmInput.value) {
+        validateConfirmPassword();
+      }
+      if (form.classList.contains("was-validated")) {
+        passwordInput.classList.toggle("is-invalid", !passwordInput.checkValidity());
+        confirmInput.classList.toggle("is-invalid", !confirmInput.checkValidity());
+      }
+    });
+
+    confirmInput.addEventListener("input", () => {
+      validateConfirmPassword();
+      if (form.classList.contains("was-validated")) {
+        confirmInput.classList.toggle("is-invalid", !confirmInput.checkValidity());
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      const phoneOk = validatePhone();
+      const passOk = validatePassword();
+      const confirmOk = validateConfirmPassword();
+
+      if (!phoneOk || !passOk || !confirmOk || !form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      form.classList.add("was-validated");
+    });
+
+    document.querySelectorAll(".toggle-password").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (!target) return;
+        const isPassword = target.type === "password";
+        target.type = isPassword ? "text" : "password";
+        btn.textContent = isPassword ? "Hide" : "Show";
+      });
+    });
+  })();
+</script>
+{% endblock %}

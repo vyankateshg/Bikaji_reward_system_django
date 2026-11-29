@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     'qr_codes',
     'wallet',
 ]
+AUTH_USER_MODEL = "accounts.User"
+
+AUTH_PASSWORD_VALIDATORS = []
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
