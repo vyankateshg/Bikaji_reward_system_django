@@ -1,0 +1,458 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Bikaji Rewards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bikaji-red: #9F191F;
+      --bikaji-maroon: #7A1116;
+      --bikaji-gold: #FFB425;
+      --bikaji-gold-soft: #FFF4D6;
+      --bikaji-cream: #FFFDF9;
+      --bikaji-surface: #FAF6EE;
+      --bikaji-border: #EADFD2;
+      --bikaji-ink: #1E1B18;
+      --bikaji-mid: #5C534A;
+      --bikaji-muted: #8C8074;
+      --white: #FFFFFF;
+      --sidebar-w: 264px;
+      --header-h: 66px;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: var(--bikaji-cream);
+      color: var(--bikaji-ink);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bikaji-maroon) 0%, #580A0E 100%);
+      color: var(--white);
+      border-right: 3px solid var(--bikaji-gold);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 20px;
+      height: var(--header-h);
+      border-bottom: 1px solid rgba(255, 180, 37, 0.28);
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--bikaji-gold);
+      color: var(--bikaji-maroon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-text span {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .brand-text small {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--bikaji-gold);
+      font-weight: 700;
+    }
+
+    .nav-section { padding: 18px 14px 6px; }
+    .nav-section-label {
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 700;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .nav-item .ni {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--bikaji-gold);
+    }
+
+    .nav-item:hover { background: rgba(255, 255, 255, 0.16); color: var(--white); }
+    .nav-item.active {
+      background: var(--bikaji-gold);
+      color: var(--bikaji-maroon);
+      font-weight: 700;
+    }
+    .nav-item.active .ni { background: var(--bikaji-maroon); color: var(--bikaji-gold); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid rgba(255, 180, 37, 0.28);
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: rgba(0, 0, 0, 0.2);
+      margin-bottom: 8px;
+    }
+
+    .s-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bikaji-gold);
+      color: var(--bikaji-maroon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .s-info span { display: block; font-size: 13px; font-weight: 600; color: var(--white); }
+    .s-info small { font-size: 11px; color: var(--bikaji-gold); }
+
+    .logout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--bikaji-gold);
+      color: var(--bikaji-maroon);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .main-wrap {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--header-h);
+      background: var(--white);
+      border-bottom: 1px solid var(--bikaji-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title {
+      font-family: "Syne", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--bikaji-red);
+    }
+
+    .topbar-sub { font-size: 12px; color: var(--bikaji-muted); }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: var(--bikaji-surface);
+      border: 1px solid var(--bikaji-border);
+      text-decoration: none;
+      color: var(--bikaji-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .user-pill .mini-ava {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bikaji-maroon);
+      color: var(--bikaji-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .page-content { padding: 28px 32px; flex: 1; }
+
+    .hero-banner {
+      background: linear-gradient(125deg, var(--bikaji-maroon) 0%, var(--bikaji-red) 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      border-bottom: 4px solid var(--bikaji-gold);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-banner h1 {
+      font-family: "Syne", sans-serif;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p { color: rgba(255, 255, 255, 0.85); font-size: 14px; }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: var(--white);
+      border: 1px solid var(--bikaji-border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-box small { font-size: 12px; color: var(--bikaji-muted); display: block; }
+    .stat-box strong { font-size: 20px; color: var(--bikaji-red); font-weight: 800; }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .action-card {
+      background: var(--white);
+      border: 1px solid var(--bikaji-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-decoration: none;
+      color: var(--bikaji-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(159, 25, 31, 0.04);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .action-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--bikaji-red);
+    }
+
+    .action-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bikaji-gold-soft);
+      color: var(--bikaji-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .action-card h2 { font-size: 16px; font-weight: 700; color: var(--bikaji-red); }
+    .action-card p { font-size: 13px; color: var(--bikaji-mid); flex: 1; }
+    .action-go { font-size: 13px; font-weight: 700; color: var(--bikaji-maroon); }
+
+    @media (max-width: 900px) {
+      .sidebar { position: static; width: 100%; min-height: auto; }
+      .main-wrap { margin-left: 0; }
+      body { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="{% url 'product_list' %}" class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="brand-text">
+        <span>Bikaji Admin</span>
+        <small>Control Center</small>
+      </div>
+    </a>
+
+    <div class="nav-section">
+      <div class="nav-section-label">One-Click Admin Tools</div>
+      <a href="{% url 'add_product' %}" class="nav-item active">
+        <div class="ni"><i class="fa-solid fa-plus-circle"></i></div>
+        Add Product
+      </a>
+      <a href="{% url 'product_list' %}" class="nav-item">
+        <div class="ni"><i class="fa-solid fa-boxes-stacked"></i></div>
+        Products & Batches
+      </a>
+      <a href="{% url 'claim_qr' %}" class="nav-item">
+        <div class="ni"><i class="fa-solid fa-qrcode"></i></div>
+        Test QR Claim
+      </a>
+      <a href="{% url 'wallet_home' %}" class="nav-item">
+        <div class="ni"><i class="fa-solid fa-wallet"></i></div>
+        Wallet Ledger
+      </a>
+      <a href="{% url 'update_profile' %}" class="nav-item">
+        <div class="ni"><i class="fa-solid fa-user-shield"></i></div>
+        Admin Profile
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      {% if request.user.is_authenticated %}
+        <div class="sidebar-user">
+          <div class="s-avatar">{{ request.user.first_name|default:request.user.phone|first|upper }}</div>
+          <div class="s-info">
+            <span>{{ request.user.get_full_name|default:request.user.phone }}</span>
+            <small>{{ request.user.role|default:"Administrator" }}</small>
+          </div>
+        </div>
+        <form method="post" action="{% url 'logout_page' %}">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+          </button>
+        </form>
+      {% else %}
+        <a href="{% url 'login_page' %}" class="logout-btn" style="text-decoration:none;">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">Admin Dashboard</div>
+        <div class="topbar-sub">Manage eligible products, 100-unit batches, and QR codes</div>
+      </div>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'update_profile' %}" class="user-pill">
+          <span class="mini-ava">{{ request.user.first_name|default:request.user.phone|first|upper }}</span>
+          <span>{{ request.user.get_full_name|default:request.user.phone }}</span>
+        </a>
+      {% endif %}
+    </header>
+
+    <main class="page-content">
+      <section class="hero-banner">
+        <div>
+          <h1>Bikaji Rewards Admin Control</h1>
+          <p>Create eligible Box/Packet products (MRP > ₹150), generate batches of unique unit codes, and export QR sheets.</p>
+        </div>
+      </section>
+
+      <section class="stats-strip">
+        <div class="stat-box">
+          <small>Total Products</small>
+          <strong>{{ total_products|default:"—" }}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Total Batches</small>
+          <strong>{{ total_batches|default:"—" }}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Total Units</small>
+          <strong>{{ total_units|default:"—" }}</strong>
+        </div>
+        <div class="stat-box">
+          <small>Redeemed Units</small>
+          <strong>{{ redeemed_units|default:"—" }}</strong>
+        </div>
+      </section>
+
+      <section class="actions-grid">
+        <a href="{% url 'add_product' %}" class="action-card">
+          <div class="action-icon"><i class="fa-solid fa-plus-circle"></i></div>
+          <h2>Add Eligible Product</h2>
+          <p>Add a new Box or Packet product with MRP strictly greater than ₹150 and set reward points.</p>
+          <span class="action-go">Add Product →</span>
+        </a>
+
+        <a href="{% url 'product_list' %}" class="action-card">
+          <div class="action-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+          <h2>Products & Create Batch</h2>
+          <p>View all products, toggle active status, and click Create Batch to generate 100 unit codes.</p>
+          <span class="action-go">Manage Products →</span>
+        </a>
+
+        <a href="{% url 'claim_qr' %}" class="action-card">
+          <div class="action-icon"><i class="fa-solid fa-qrcode"></i></div>
+          <h2>QR Scan & Claim Test</h2>
+          <p>Test QR image uploads, unit token redemption, and wallet point credits.</p>
+          <span class="action-go">Open QR Claim →</span>
+        </a>
+
+        <a href="{% url 'update_profile' %}" class="action-card">
+          <div class="action-icon"><i class="fa-solid fa-user-shield"></i></div>
+          <h2>Admin Profile</h2>
+          <p>Update your administrator name and phone details.</p>
+          <span class="action-go">Edit Profile →</span>
+        </a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

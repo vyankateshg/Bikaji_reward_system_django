@@ -50,11 +50,20 @@ def register_page(request):
 # =========================
 # CUSTOMER LOGIN
 # =========================
+def _is_admin(user):
+    if user.is_superuser:
+        return True
+    role = getattr(user, "role", "")
+    return isinstance(role, str) and role.strip().lower() in {"admin", "administrator"}
+
 
 def login_page(request):
+    if request.user.is_authenticated:
+        if _is_admin(request.user):
+            return redirect("admin_dashboard")
+        return redirect("customer_dashboard")
 
     if request.method == "POST":
-
         phone = request.POST.get("phone", "").strip()
         password = request.POST.get("password")
 
@@ -65,7 +74,6 @@ def login_page(request):
         )
 
         if user is not None:
-
             auth_login(request, user)
 
             messages.success(
@@ -73,11 +81,17 @@ def login_page(request):
                 "Welcome back! You have logged in successfully."
             )
 
-            # Redirect to the home/dashboard page
-            return redirect("update_profile")
+            # If the customer scanned a QR code before logging in, send them back to claim it
+            pending_token = request.session.get("pending_qr_token")
+            if pending_token and not _is_admin(user):
+                return redirect("claim_qr")
+
+            # Role-based dashboard redirect
+            if _is_admin(user):
+                return redirect("admin_dashboard")
+            return redirect("customer_dashboard")
 
         else:
-
             messages.error(request, "Invalid phone number or password.")
             return redirect("login_page")
 
