@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan or Upload QR | Bikaji Rewards</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <style>
+    :root {
+      --bikaji-red: #9F191F;
+      --bikaji-maroon: #7A1116;
+      --bikaji-gold: #FFB425;
+      --bikaji-gold-soft: #FFF4D6;
+      --bikaji-cream: #FFFDF9;
+      --bikaji-surface: #FAF6EE;
+      --bikaji-ink: #1E1B18;
+      --bikaji-muted: #5C534A;
+      --bikaji-border: #EADFD2;
+    }
+
+    body {
+      background-color: var(--bikaji-cream);
+      color: var(--bikaji-ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar-bikaji {
+      background-color: var(--bikaji-red);
+      border-bottom: 3px solid var(--bikaji-gold);
+    }
+
+    .navbar-bikaji .navbar-brand,
+    .navbar-bikaji .nav-link {
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .navbar-bikaji .nav-link:hover,
+    .navbar-bikaji .nav-link.active {
+      color: var(--bikaji-gold);
+      font-weight: 700;
+    }
+
+    .brand-badge {
+      background-color: var(--bikaji-gold);
+      color: var(--bikaji-maroon);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .bikaji-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--bikaji-border);
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(159, 25, 31, 0.06);
+    }
+
+    .bikaji-card-header {
+      background: linear-gradient(135deg, var(--bikaji-red) 0%, var(--bikaji-maroon) 100%);
+      color: #FFFFFF;
+      border-top-left-radius: 1rem;
+      border-top-right-radius: 1rem;
+      border-bottom: 3px solid var(--bikaji-gold);
+    }
+
+    .upload-box {
+      background-color: var(--bikaji-surface);
+      border: 2px dashed var(--bikaji-border);
+      border-radius: 0.85rem;
+    }
+
+    .btn-bikaji {
+      background-color: var(--bikaji-red);
+      border-color: var(--bikaji-red);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-bikaji:hover {
+      background-color: var(--bikaji-maroon);
+      border-color: var(--bikaji-maroon);
+      color: #FFFFFF;
+    }
+
+    .btn-bikaji-outline {
+      border-color: var(--bikaji-red);
+      color: var(--bikaji-red);
+      font-weight: 600;
+    }
+
+    .text-bikaji-red {
+      color: var(--bikaji-red);
+    }
+
+    footer {
+      margin-top: auto;
+      background-color: var(--bikaji-surface);
+      border-top: 1px solid var(--bikaji-border);
+      color: var(--bikaji-muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-bikaji py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'product_list' %}">
+        <span>Bikaji Rewards</span>
+        <span class="brand-badge">Loyalty</span>
+      </a>
+      <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#bikajiScanNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="bikajiScanNav">
+        <ul class="navbar-nav me-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="{% url 'product_list' %}">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'wallet_home' %}">My Wallet</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{% url 'claim_qr' %}">Scan / Claim QR</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          {% if user.is_authenticated %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'update_profile' %}">Profile</a></li>
+            <li class="nav-item ms-lg-2">
+              <form method="post" action="{% url 'logout_page' %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-warning fw-semibold text-dark">Logout</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'login_page' %}">Login</a></li>
+            <li class="nav-item ms-lg-1">
+              <a class="btn btn-sm btn-warning fw-semibold text-dark" href="{% url 'register_page' %}">Register</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-md-5">
+    {% if messages %}
+      <div class="row justify-content-center mb-4">
+        <div class="col-12 col-md-8 col-lg-6">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}warning{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card bikaji-card">
+          <div class="card-header bikaji-card-header p-4">
+            <span class="brand-badge mb-2 d-inline-block">Customer QR Claim</span>
+            <h1 class="h4 mb-1 fw-bold">Scan or Upload Packet QR</h1>
+            <p class="mb-0 small text-white-50">
+              Upload a QR code image or enter your unit code to credit points to your wallet.
+            </p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <!-- QR Image Upload Section -->
+            <div class="upload-box p-3 p-md-4 mb-4">
+              <label for="qrImageUpload" class="form-label fw-semibold text-bikaji-red mb-1">
+                Upload QR Image (PNG / JPG)
+              </label>
+              <p class="small text-secondary mb-2">
+                Tip: For best scan accuracy, crop closely around a single QR code with a clean white border.
+              </p>
+              <input
+                type="file"
+                id="qrImageUpload"
+                class="form-control"
+                accept="image/*"
+              />
+              <div id="scanStatus" class="small mt-2 text-secondary"></div>
+            </div>
+
+            <!-- Claim Form (accepts decoded QR text or manual unit_code / token) -->
+            <form method="post" action="{% url 'claim_qr' %}" id="claimQrForm">
+              {% csrf_token %}
+              <div class="mb-4">
+                <label for="id_code_input" class="form-label fw-semibold">
+                  Unit Code or QR Token
+                </label>
+                <input
+                  type="text"
+                  id="id_code_input"
+                  name="code"
+                  value="{{ token|default:'' }}"
+                  class="form-control"
+                  placeholder="e.g., BKJ-BKJ-BHUJ-3227DC82 or QR token"
+                  required
+                />
+                <div class="form-text">
+                  Auto-fills when you upload a valid QR image, or enter a code directly to test.
+                </div>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-bikaji btn-lg py-2">
+                  Claim Points to Wallet
+                </button>
+              </div>
+            </form>
+
+            <div id="hiddenQrReader" class="d-none"></div>
+
+            <hr class="my-4" />
+            <div class="d-flex justify-content-between small">
+              <a href="{% url 'wallet_home' %}" class="text-bikaji-red fw-semibold text-decoration-none">View My Wallet</a>
+              <a href="{% url 'product_list' %}" class="text-bikaji-red fw-semibold text-decoration-none">Eligible Products</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-3 small">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+      <span>Bikaji Rewards Prototype</span>
+      <span>Scan eligible namkeen packets & earn points</span>
+    </div>
+  </footer>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode/html5-qrcode.min.js"></script>
+  <script>
+    (function () {
+      const fileInput = document.getElementById("qrImageUpload");
+      const statusEl = document.getElementById("scanStatus");
+      const codeInput = document.getElementById("id_code_input");
+
+      if (!fileInput || typeof Html5Qrcode === "undefined") {
+        return;
+      }
+
+      const qrScanner = new Html5Qrcode("hiddenQrReader");
+
+      fileInput.addEventListener("change", async function (event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) {
+          return;
+        }
+
+        statusEl.className = "small mt-2 text-secondary";
+        statusEl.textContent = "Scanning QR image...";
+
+        try {
+          const decodedText = await qrScanner.scanFile(file, true);
+          // If QR encodes a URL like .../claim/<token>/, extract the last non-empty segment
+          let extracted = decodedText.trim();
+          try {
+            const parsedUrl = new URL(extracted);
+            const parts = parsedUrl.pathname.split("/").filter(Boolean);
+            if (parts.length > 0) {
+              extracted = parts[parts.length - 1];
+            }
+          } catch (_) {
+            // Plain unit code or token string—keep as is
+          }
+
+          codeInput.value = extracted;
+          statusEl.className = "small mt-2 text-success fw-semibold";
+          statusEl.textContent = "QR decoded: " + extracted;
+        } catch (err) {
+          statusEl.className = "small mt-2 text-danger";
+          statusEl.textContent =
+            "Could not read a QR code from that image. Try a clearer or cropped QR image, or enter the code manually.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
